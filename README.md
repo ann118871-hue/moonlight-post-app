@@ -16,5 +16,14 @@
 ## 확인하는 법
 `www/index.html`을 브라우저로 열면 됩니다.
 
+## 앱으로 실행하기 (Capacitor)
+- 앱 ID: `com.moonlightpost.app` (스토어 등록 뒤에는 바꿀 수 없음), 앱 이름: 달빛 우체국
+- 필요한 것: Node.js 24 이상, 안드로이드는 Android Studio, 아이폰은 Mac과 Xcode
+- 순서
+  1. `npm install`
+  2. `www/`를 고친 뒤 `npm run sync` (앱 폴더에 반영)
+  3. `npm run open:android` 또는 `npm run open:ios`로 열어 에뮬레이터나 휴대폰에서 실행
+- `android/`, `ios/` 폴더는 Capacitor가 만든 앱 껍데기입니다
+
 ## 목표
 - 첫 출시: 2027년 6월 11일

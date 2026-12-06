@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>달빛 우체국 1화</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 잠들기 전 낮고 다정한 목소리. 아이 손가락 크기의 큰 버튼.
+   IDEA: 색종이를 오려 겹친 밤하늘 우체국. 한 장면이 한 장의 종이 무대.
+   PICTURE: 종이 오리기 캐릭터가 사는 4:3 무대, 그 아래 자막과 큰 버튼.
+   COLOUR and TYPE: 밤 남색, 달빛 노랑, 종이 크림. Jua 제목, Gowun Dodum 본문.
+   LAYOUT: 휴대폰 한 화면. 넓은 화면에서는 가운데 휴대폰 폭으로. */
+:root{color-scheme:dark;--night:#1E2852;--deep:#121A3C;--card:#27336A;--card2:#2E3C72;--moon:#F6E3A8;--paper:#F4F1E8;--sub:#C9CDE6;--red:#D9534F}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0C1230;color:var(--paper);font:17px/1.55 'Gowun Dodum',sans-serif;overflow:hidden}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+.app{position:relative;max-width:440px;height:100dvh;margin:0 auto;background:var(--night);overflow:hidden;display:flex;flex-direction:column}
+.scr{flex:1;display:flex;flex-direction:column;min-height:0}
+.scr[hidden]{display:none}
+.scroll{flex:1;overflow-y:auto;padding:28px 20px 20px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:'Jua',sans-serif;font-weight:400;margin:0;line-height:1.15}
+p{margin:0}
+.muted{color:var(--sub);font-size:14px}
+.round{width:48px;height:48px;border-radius:24px;border:none;background:var(--card2);display:grid;place-items:center;flex:none}
+.round[aria-pressed=true]{background:var(--moon)}
+.round[aria-pressed=true] svg{stroke:var(--night)}
+.ep{background:var(--card2);border-radius:20px;overflow:hidden;box-shadow:0 6px 0 #141B3D}
+.ep svg{display:block;width:100%;height:auto}
+.ep .in{padding:16px 18px 20px;display:flex;flex-direction:column;gap:10px}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:28px;border:none;background:var(--moon);color:var(--night);font:20px 'Jua',sans-serif;padding:0 22px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px 14px;border:none;width:100%;text-align:left}
+.chip{font-size:12px;background:#3B4C88;padding:4px 9px;border-radius:999px;flex:none}
+.bed{font-size:14px;background:#2A2350;border:1px solid #4B3F86;border-radius:12px;padding:10px 12px;color:var(--moon)}
+nav{display:flex;justify-content:space-around;padding:8px 0 calc(14px + env(safe-area-inset-bottom));background:#172045}
+nav button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--sub);min-width:72px;min-height:48px}
+nav button[aria-current=page]{color:var(--moon)}
+/* player */
+.top{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.top .round{width:44px;height:44px;background:rgba(46,60,114,.8)}
+.dots{flex:1;display:flex;justify-content:center;gap:6px}
+.dots i{width:28px;height:6px;border-radius:3px;background:#3B4C88}
+.dots i.on{background:var(--moon)}
+.stage{position:relative;width:100%;aspect-ratio:10/9;max-height:52dvh;background:var(--deep);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.stage.play{touch-action:none}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.panel{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px 18px calc(18px + env(safe-area-inset-bottom));background:var(--deep);min-height:0;overflow-y:auto}
+.who{display:inline-flex;align-items:center;gap:8px;font:16px 'Jua',sans-serif;color:var(--moon)}
+.who i{width:12px;height:12px;border-radius:6px;display:inline-block}
+.line{font-size:21px;line-height:1.55;text-wrap:pretty;min-height:3em}
+.pane-btn{margin-top:auto}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.choice{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px;border-radius:18px;background:var(--card);border:3px solid var(--card);min-height:128px;font-size:15px;line-height:1.3}
+.choice:active{border-color:var(--moon)}
+.bubbles{display:grid;gap:12px}
+.bubble{min-height:60px;border-radius:30px 30px 30px 8px;border:none;background:#FFF8EA;color:var(--night);font:22px 'Jua',sans-serif}
+.bar{height:14px;border-radius:7px;background:var(--card);overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:var(--moon);border-radius:7px;transition:width .2s}
+.hint{text-align:center;color:var(--sub);font-size:15px}
+/* overlays */
+.ov{position:absolute;inset:0;background:rgba(8,11,30,.86);display:flex;align-items:center;justify-content:center;padding:24px;z-index:5}
+.ov[hidden]{display:none}
+.sheet{background:var(--card);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;width:100%;max-width:340px}
+.sheet.light{background:#F7F3EA;color:#22263F}
+.night{position:absolute;inset:0;background:#05081C;z-index:6;opacity:0;pointer-events:none;transition:opacity 4s;display:grid;place-items:center;font:28px 'Jua',sans-serif;color:#5A628A}
+.night.on{opacity:1;pointer-events:auto}
+/* album */
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.slot{background:var(--card);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;text-align:center}
+.slot.no{opacity:.45}
+.big{background:var(--card2);border-radius:20px;overflow:hidden}
+.big svg{display:block;width:100%;height:auto}
+/* parent */
+.parent{background:#F7F3EA;color:#22263F}
+.parent .muted{color:#5B6080}
+.box{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.set{display:flex;justify-content:space-between;align-items:center;min-height:52px;gap:12px}
+.set+.set{border-top:1px solid #ECE6D8}
+.set select{font-size:16px;color:#3B4C88;background:#F2EEE3;border:none;border-radius:10px;padding:8px 10px;min-height:44px}
+.tag{font-size:13px;background:#E4E8F6;padding:4px 10px;border-radius:999px}
+.sub{background:var(--night);color:var(--paper);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.plans div{border:2px solid #3B4C88;border-radius:12px;padding:10px 12px}
+.plans div+div{border-color:var(--moon)}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.keys button{min-height:56px;border-radius:14px;border:none;background:#E4E8F6;color:#22263F;font:22px 'Jua',sans-serif}
+.ghost{background:none;border:1px solid #C9C2AE;border-radius:12px;min-height:44px;padding:0 14px;color:#5B6080}
+.bob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.shake{animation:shake .25s linear infinite;transform-box:fill-box;transform-origin:center}
+.loom{animation:loom 2.4s ease-out both;transform-box:fill-box;transform-origin:50% 100%}
+.drift{animation:drift 6s ease-in-out infinite;transform-box:fill-box}
+.fall{animation:fall 3s ease-in both}
+.glow{animation:glow 1.6s ease-in-out infinite alternate}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes shake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes loom{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes drift{50%{transform:translate(8px,-10px) rotate(6deg)}}
+@keyframes fall{from{transform:translate(-120px,-120px)}to{transform:translate(0,0)}}
+@keyframes glow{from{opacity:.35}to{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.bob,.shake,.loom,.drift,.fall,.glow{animation:none}.night{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<filter id="ps" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0B1030" flood-opacity=".5"/></filter>
+<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<radialGradient id="beamG"><stop offset="0" stop-color="#000"/><stop offset=".65" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>
+<symbol id="pori" viewBox="0 0 240 240">
+<g filter="url(#ps)"><polygon points="76,62 86,30 104,60" fill="#9C6A43"/><polygon points="136,60 154,30 164,62" fill="#9C6A43"/><ellipse cx="120" cy="130" rx="62" ry="74" fill="#B9834F"/></g>
+<ellipse cx="120" cy="150" rx="40" ry="46" fill="#EFD9B4" filter="url(#ps)"/>
+<ellipse cx="62" cy="138" rx="18" ry="40" fill="#94623D" filter="url(#ps)" transform="rotate(12 62 138)"/>
+<ellipse cx="178" cy="138" rx="18" ry="40" fill="#94623D" filter="url(#ps)" transform="rotate(-12 178 138)"/>
+<rect x="166" y="120" width="20" height="14" rx="3" fill="#E9C46A" transform="rotate(-12 176 127)"/>
+<g filter="url(#ps)"><circle cx="97" cy="102" r="21" fill="#FFF8EA"/><circle cx="143" cy="102" r="21" fill="#FFF8EA"/></g>
+<circle cx="100" cy="105" r="9" fill="#1E2852"/><circle cx="140" cy="105" r="9" fill="#1E2852"/><circle cx="103" cy="101" r="3" fill="#fff"/><circle cx="143" cy="101" r="3" fill="#fff"/>
+<polygon points="113,120 127,120 120,133" fill="#E8893F"/>
+<path d="M70 92 L166 176" stroke="#D9534F" stroke-width="6" stroke-linecap="round"/>
+<rect x="146" y="164" width="50" height="38" rx="6" fill="#D9534F" filter="url(#ps)"/><rect x="156" y="174" width="30" height="5" fill="#F6E3A8"/>
+</symbol>
+<symbol id="munge" viewBox="0 0 240 240">
+<ellipse cx="78" cy="96" rx="14" ry="26" style="fill:var(--me,#B9D0EC)" filter="url(#ps)" transform="rotate(-15 78 96)"/>
+<ellipse cx="162" cy="96" rx="14" ry="26" style="fill:var(--me,#B9D0EC)" filter="url(#ps)" transform="rotate(15 162 96)"/>
+<g filter="url(#ps)" style="fill:var(--mg,#ECF3FB)"><circle cx="70" cy="140" r="38"/><circle cx="120" cy="116" r="48"/><circle cx="170" cy="140" r="38"/><rect x="62" y="132" width="116" height="50" rx="24"/><circle cx="196" cy="118" r="14"/></g>
+<rect x="78" y="176" width="16" height="22" rx="7" style="fill:var(--mg,#ECF3FB)"/><rect x="146" y="176" width="16" height="22" rx="7" style="fill:var(--mg,#ECF3FB)"/>
+<circle cx="104" cy="118" r="6.5" fill="#1E2852"/><circle cx="136" cy="118" r="6.5" fill="#1E2852"/><circle cx="106" cy="115" r="2" fill="#fff"/><circle cx="138" cy="115" r="2" fill="#fff"/>
+<ellipse cx="120" cy="132" rx="7" ry="5" fill="#1E2852"/>
+<ellipse cx="94" cy="136" rx="8" ry="5" fill="#F4B6C2" opacity=".8"/><ellipse cx="146" cy="136" rx="8" ry="5" fill="#F4B6C2" opacity=".8"/>
+</symbol>
+<symbol id="granny" viewBox="0 0 240 240">
+<path d="M150 24 A96 96 0 1 0 150 216 A76 76 0 1 1 150 24 Z" fill="#F6E3A8" filter="url(#ps)"/>
+<path d="M60 176 Q100 150 150 176 L156 216 L54 216 Z" fill="#7C5BA6" filter="url(#ps)"/>
+<circle cx="104" cy="182" r="5" fill="#F6E3A8"/>
+<path d="M86 104 Q94 98 102 104" stroke="#1E2852" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<circle cx="94" cy="104" r="15" fill="none" stroke="#C08A3E" stroke-width="3.5"/>
+<path d="M82 134 Q92 142 102 136" stroke="#1E2852" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<ellipse cx="74" cy="122" rx="9" ry="5" fill="#EBA9A0" opacity=".8"/>
+</symbol>
+<symbol id="star" viewBox="0 0 240 240">
+<path d="M120 52 L138 98 L186 102 L149 132 L161 180 L120 154 L79 180 L91 132 L54 102 L102 98 Z" fill="#FFD764" stroke="#F2B53C" stroke-width="4" stroke-linejoin="round" filter="url(#ps)"/>
+<circle cx="108" cy="122" r="6" fill="#1E2852"/><circle cx="132" cy="122" r="6" fill="#1E2852"/>
+<path d="M112 138 Q120 144 128 138" stroke="#1E2852" stroke-width="3" fill="none" stroke-linecap="round"/>
+</symbol>
+<symbol id="shade" viewBox="0 0 240 240">
+<path d="M120 30 C176 30 196 84 196 136 C196 176 186 204 176 212 C166 196 156 216 144 204 C134 218 122 200 110 214 C98 200 86 218 76 204 C64 214 52 200 46 206 C40 180 44 140 44 120 C44 70 72 30 120 30 Z" fill="#3A2F5E" filter="url(#ps)"/>
+<path d="M120 46 C164 46 180 90 180 136 C180 164 174 186 168 194 C110 180 64 186 60 190 C56 160 58 136 58 120 C58 80 82 46 120 46 Z" fill="#463A70" opacity=".8"/>
+<ellipse cx="98" cy="110" rx="16" ry="20" fill="#F4F1E8"/><ellipse cx="142" cy="110" rx="16" ry="20" fill="#F4F1E8"/>
+<circle cx="101" cy="114" r="8" fill="#1A1433"/><circle cx="139" cy="114" r="8" fill="#1A1433"/><circle cx="104" cy="110" r="2.5" fill="#fff"/><circle cx="142" cy="110" r="2.5" fill="#fff"/>
+<path d="M108 146 Q120 140 132 146" stroke="#F4F1E8" stroke-width="3" fill="none" stroke-linecap="round" style="opacity:var(--sm,0)"/>
+<circle cx="86" cy="160" r="2" fill="#F6E3A8"/><circle cx="150" cy="168" r="2.5" fill="#F6E3A8"/><circle cx="120" cy="176" r="2" fill="#F6E3A8"/>
+</symbol>
+<symbol id="harin" viewBox="0 0 240 240">
+<circle cx="120" cy="128" r="70" fill="#3A2A22" filter="url(#ps)"/>
+<ellipse cx="120" cy="140" rx="56" ry="54" fill="#F6D5B8"/>
+<path d="M66 116 Q90 70 150 84 Q170 96 176 118 Q140 100 66 116 Z" fill="#3A2A22"/>
+<g style="opacity:var(--eo,1)"><circle cx="98" cy="142" r="7" fill="#1E2852"/><circle cx="142" cy="142" r="7" fill="#1E2852"/></g>
+<path d="M88 144 Q98 152 108 144 M132 144 Q142 152 152 144" stroke="#1E2852" stroke-width="4" fill="none" stroke-linecap="round" style="opacity:var(--ec,0)"/>
+<ellipse cx="84" cy="162" rx="9" ry="6" fill="#F4A6A6" opacity=".7"/><ellipse cx="156" cy="162" rx="9" ry="6" fill="#F4A6A6" opacity=".7"/>
+<path d="M112 170 Q120 175 128 170" stroke="#9B4E3A" stroke-width="3" fill="none" stroke-linecap="round"/>
+</symbol>
+<symbol id="toto" viewBox="0 0 240 240">
+<g filter="url(#ps)" fill="#FFF8EA"><ellipse cx="96" cy="70" rx="16" ry="48" transform="rotate(-10 96 70)"/><ellipse cx="144" cy="70" rx="16" ry="48" transform="rotate(10 144 70)"/><ellipse cx="120" cy="150" rx="58" ry="52"/><ellipse cx="120" cy="196" rx="50" ry="34"/></g>
+<ellipse cx="96" cy="70" rx="7" ry="34" fill="#F4B6C2" transform="rotate(-10 96 70)"/><ellipse cx="144" cy="70" rx="7" ry="34" fill="#F4B6C2" transform="rotate(10 144 70)"/>
+<path d="M94 148 Q102 154 110 148 M130 148 Q138 154 146 148" stroke="#1E2852" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<ellipse cx="120" cy="162" rx="5" ry="4" fill="#E58F9E"/>
+</symbol>
+<symbol id="letter" viewBox="0 0 240 240">
+<rect x="20" y="60" width="200" height="130" rx="10" fill="#FFF8EA" filter="url(#ps)"/>
+<path d="M20 64 L120 136 L220 64" stroke="#C9CDE6" stroke-width="6" fill="none"/>
+<circle cx="120" cy="136" r="14" fill="#D9534F"/>
+</symbol>
+</defs>
+</svg>
+
+<div class="app" id="app">
+<!-- 홈 -->
+<section class="scr" id="home">
+<div class="scroll">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+<div><p class="muted" id="kidName">하린이의 우체국</p><h1 style="font-size:32px;margin-top:4px">오늘 밤 편지</h1></div>
+<button class="round" id="bedBtn" aria-pressed="false" aria-label="잠자리 모드"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F6E3A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div>
+<p class="bed" id="bedNote" hidden>잠자리 모드예요. 터치 놀이 없이 이야기만 들려주고, 끝나면 화면이 스르르 꺼져요.</p>
+<div class="ep">
+<div id="homeArt"></div>
+<div class="in">
+<p style="font-size:13px;color:var(--moon)">1화 · 약 6분 · 어둠이 무서울 때</p>
+<h2 style="font-size:25px">어둠 괴물의 비밀</h2>
+<button class="cta" id="startBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="#1E2852" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>편지 배달 떠나기</button>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<h3 style="font-size:17px;color:var(--sub)">다음 편지들</h3>
+<button class="row lock"><span style="width:44px;height:44px;border-radius:10px;background:#F4B6C2;flex:none"></span><span style="flex:1"><span style="display:block">2화 반쪽이 된 크레파스</span><span class="muted" style="font-size:12px">친구와 다퉜을 때</span></span><span class="chip">곧 와요</span></button>
+<button class="row lock"><span style="width:44px;height:44px;border-radius:10px;background:#B9D0EC;flex:none"></span><span style="flex:1"><span style="display:block">3화 엄마를 빼앗아 간 아기</span><span class="muted" style="font-size:12px">동생이 생겼을 때</span></span><span class="chip">곧 와요</span></button>
+</div>
+<p class="muted" style="font-size:12px">프로토타입: 1화만 들어 있어요. 그림과 목소리는 임시예요.</p>
+</div>
+<nav aria-label="메뉴">
+<button data-go="home" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 7l9 6 9-6"/></svg>편지</button>
+<button data-go="album"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6-4.6-4.1 6.1-.6z"/></svg>스티커 앨범</button>
+<button data-go="gate"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>부모님</button>
+</nav>
+</section>
+
+<!-- 이야기 재생 -->
+<section class="scr" id="player" hidden>
+<div class="top">
+<button class="round" id="closeBtn" aria-label="이야기 닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4F1E8" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div class="dots" id="dots" aria-label="장면 진행"></div>
+<button class="round" id="voiceBtn" aria-pressed="true" aria-label="읽어 주기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F6E3A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+</div>
+<div class="stage" id="stage"></div>
+<div class="panel" id="panel"></div>
+</section>
+
+<!-- 스티커 앨범 -->
+<section class="scr" id="album" hidden>
+<div class="scroll">
+<h1 style="font-size:30px">스티커 앨범</h1>
+<p class="muted">1화에서 다른 길을 고르면 다른 스티커를 받아요. 세 개를 모으면 그림이 완성돼요.</p>
+<div class="slots" id="slots"></div>
+<div class="big" id="bigArt"></div>
+<p id="bigNote" style="text-align:center"></p>
+</div>
+<nav aria-label="메뉴">
+<button data-go="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 7l9 6 9-6"/></svg>편지</button>
+<button data-go="album" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6-4.6-4.1 6.1-.6z"/></svg>스티커 앨범</button>
+<button data-go="gate"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>부모님</button>
+</nav>
+</section>
+
+<!-- 부모님 화면 -->
+<section class="scr parent" id="parent" hidden>
+<div class="scroll">
+<div style="display:flex;align-items:center;gap:8px">
+<button class="round" data-go="home" aria-label="아이 화면으로" style="background:#ECE6D8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22263F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<h1 style="font-size:27px">부모님 화면</h1>
+</div>
+<div class="box">
+<h2 style="font-size:18px">최근에 들은 이야기</h2>
+<div id="hist"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag">두려움</span><span class="tag">용기</span><span class="tag">어둠</span></div>
+<p class="muted">대화 팁: "하린이 방의 어둠은 무엇을 지켜 줄까?" 하고 물어보세요.</p>
+</div>
+<div class="box" style="padding:4px 16px">
+<label class="set"><span>잠자리 모드 시작</span><select id="bedStart"></select></label>
+<label class="set"><span>하루 사용 시간</span><select id="limit"><option value="15">15분</option><option value="30">30분</option><option value="45">45분</option><option value="60">1시간</option></select></label>
+</div>
+<div class="sub">
+<h2 style="font-size:22px">달빛 우체국 정기 배달</h2>
+<p class="muted" style="color:var(--sub)">매주 새 편지 · 낭독 음성 · 잠자리 모드 · 광고 없음</p>
+<div class="plans"><div><p class="muted" style="color:var(--sub)">월간</p><p style="font-size:18px">4,900원</p></div><div><p style="font-size:13px;color:var(--moon)">연간 · 약 34% 할인</p><p style="font-size:18px">39,000원</p></div></div>
+<button class="cta" id="subBtn" style="font-size:18px">7일 무료로 시작하기</button>
+<p id="subNote" class="muted" style="color:var(--sub)" hidden>프로토타입이라 결제는 아직 연결되지 않았어요. 실제 앱에서는 앱스토어 구독으로 이어져요.</p>
+</div>
+<button class="ghost" id="resetBtn">스티커와 기록 지우기</button>
+</div>
+</section>
+
+<!-- 부모 확인 -->
+<div class="ov" id="gate" hidden>
+<div class="sheet light">
+<h2 style="font-size:22px">부모님 확인</h2>
+<p id="gateQ" style="font-size:24px"></p>
+<div class="keys" id="gateKeys"></div>
+<button class="ghost" id="gateNo">돌아가기</button>
+</div>
+</div>
+<!-- 알림 -->
+<div class="ov" id="msg" hidden><div class="sheet" id="msgBody"></div></div>
+<div class="night" id="night">잘 자요</div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const KEY='dalbit-v1';
+let S={stickers:{},history:[],bedStart:20,limit:30,bedOverride:null,voice:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const bedAuto=()=>{const h=new Date().getHours();return h>=S.bedStart||h<6};
+const isBed=()=>S.bedOverride===null?bedAuto():S.bedOverride;
+
+/* ---------- 무대 그림 ---------- */
+const U=(id,x,y,w,h,st='',cls='')=>`<g class="${cls}"><use href="#${id}" x="${x}" y="${y}" width="${w}" height="${h||w}" style="${st}"/></g>`;
+const stars=(n,seed)=>{let s='',r=seed;for(let i=0;i<n;i++){r=(r*9301+49297)%233280;const x=r%400;r=(r*9301+49297)%233280;const y=r%170;s+=`<circle cx="${x}" cy="${y}" r="${1+i%3*.6}" fill="#F6E3A8" opacity=".8"/>`}return s};
+const MG={sky:'',gray:'--mg:#A8B0C2;--me:#8A93A8',pink:'--mg:#FBE3EA;--me:#F4B6C2'};
+const room=(dark)=>`<rect width="400" height="300" fill="${dark?'#141B3D':'#1E2852'}"/>
+<circle cx="70" cy="62" r="40" fill="#C08A3E" filter="url(#ps)"/><circle cx="70" cy="62" r="33" fill="#121A3C"/><circle cx="80" cy="54" r="12" fill="#F6E3A8"/><circle cx="86" cy="50" r="10" fill="#121A3C"/>
+<rect x="0" y="236" width="400" height="64" fill="#172045"/>
+<rect x="292" y="40" width="100" height="200" rx="6" fill="#5E3B26" filter="url(#ps)"/><path d="M342 46 V234" stroke="#47291A" stroke-width="3"/><circle cx="334" cy="140" r="3" fill="#C08A3E"/><circle cx="350" cy="140" r="3" fill="#C08A3E"/>`;
+const bed=(over='')=>`<rect x="8" y="200" width="180" height="80" rx="8" fill="#8A5A3B" filter="url(#ps)"/><rect x="8" y="186" width="30" height="96" rx="6" fill="#A86F47"/>${over}<path d="M30 214 Q100 196 186 212 L186 262 L30 262 Z" fill="#7C5BA6" filter="url(#ps)"/><path d="M40 228 Q100 216 180 228" stroke="#9C7BC6" stroke-width="3" fill="none"/>`;
+const shelf=(toys)=>`<rect x="140" y="112" width="120" height="8" rx="3" fill="#A86F47" filter="url(#ps)"/>${toys?U('toto',150,52,64)+`<rect x="214" y="92" width="22" height="20" rx="3" fill="#E9C46A"/><circle cx="246" cy="102" r="10" fill="#B9D0EC"/><text x="206" y="62" fill="#F6E3A8" font-size="14" font-family="Jua">z z</text>`:''}`;
+const V={
+office:()=>`<rect width="400" height="300" fill="#2A3668"/>
+<circle cx="200" cy="78" r="58" fill="#C08A3E" filter="url(#ps)"/><circle cx="200" cy="78" r="50" fill="#121A3C"/>
+<g fill="#F6E3A8"><circle cx="178" cy="54" r="1.5"/><circle cx="226" cy="60" r="2"/><circle cx="214" cy="104" r="1.5"/></g>
+<g class="drift"><rect x="180" y="70" width="20" height="14" rx="2" fill="#FFF8EA" transform="rotate(-12 190 77)"/></g><g class="drift" style="animation-delay:-2s"><rect x="214" y="82" width="16" height="11" rx="2" fill="#FFF8EA"/></g>
+<path d="M150 78 H250 M200 28 V128" stroke="#C08A3E" stroke-width="4"/>
+<rect x="12" y="40" width="112" height="150" rx="5" fill="#7A4E33" filter="url(#ps)"/>
+<g fill="#5E3B26"><rect x="20" y="48" width="44" height="42" rx="3"/><rect x="72" y="48" width="44" height="42" rx="3"/><rect x="20" y="96" width="44" height="42" rx="3"/><rect x="72" y="96" width="44" height="42" rx="3"/><rect x="20" y="144" width="44" height="40" rx="3"/><rect x="72" y="144" width="44" height="40" rx="3"/></g>
+<g fill="#FFF8EA"><rect x="26" y="70" width="28" height="18" rx="2"/><rect x="80" y="114" width="28" height="20" rx="2" fill="#F4B6C2"/><rect x="28" y="160" width="28" height="18" rx="2" fill="#B9D0EC"/></g>
+<rect x="0" y="246" width="400" height="54" fill="#1A2248"/>
+${U('granny',262,36,140)}
+<rect x="230" y="196" width="170" height="60" rx="4" fill="#8A5A3B" filter="url(#ps)"/><rect x="224" y="188" width="180" height="12" rx="4" fill="#A86F47"/>
+${U('letter',256,150,46,46,'','shake')}
+<path d="M252 160 q-5 -6 0 -12 M306 160 q5 -6 0 -12" stroke="#F6E3A8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+${U('pori',96,140,124,124,'','bob')}${U('munge',22,200,80)}`,
+letter:()=>`<rect width="400" height="300" fill="#121A3C"/>${stars(26,7)}
+<g transform="rotate(-3 200 150)"><rect x="70" y="40" width="260" height="210" rx="8" fill="#FFF8EA" filter="url(#ps)"/>
+<g font-family="Gowun Dodum" fill="#3B4C88" font-size="19"><text x="96" y="94" transform="rotate(-2 96 94)">불 끄면 옷장에</text><text x="98" y="128" transform="rotate(1.5 98 128)">괴물이 있어요. 너무 커요.</text><text x="94" y="162" transform="rotate(-1 94 162)">무서워서 잠을 못 자요.</text><text x="230" y="214" font-size="18">- 하린</text></g></g>`,
+fly:()=>`<rect width="400" height="300" fill="#121A3C"/>${stars(40,3)}<circle cx="340" cy="56" r="24" fill="#F6E3A8"/><circle cx="351" cy="48" r="20" fill="#121A3C"/>
+<g class="bob">${U('pori',150,58,110)}${U('munge',110,110,180)}</g>`,
+room:()=>`${room()}${bed(U('harin',48,148,90,90,''))}${U('pori',186,150,104,104,'','bob')}${U('munge',236,206,74)}`,
+monster:(o={})=>`${room(1)}${bed(U('harin',48,148,90,90,''))}<g class="${o.noLoom?'':'loom'}">${U('shade',140,-30,o.big||300,o.big||300)}</g>${U('pori',176,164,96,96,'',o.calm?'':'shake')}${U('munge',150,238,52,52,MG.gray)}`,
+reveal:()=>`${room()}${shelf(1)}${bed(U('harin',48,140,90,90,''))}${U('shade',272,0,130,130,'--sm:1','bob')}${U('pori',190,154,100,100)}${U('munge',264,206,80,80,MG.pink)}`,
+blanket:()=>`${room()}${shelf(1)}${bed(U('harin',48,146,90,90,''))}<use href="#shade" x="4" y="168" width="200" height="110" preserveAspectRatio="none" style="--sm:1" opacity=".92"/>${U('munge',116,170,70)}${U('pori',214,160,96)}`,
+reply:()=>`${room()}${shelf(1)}${bed(U('harin',40,126,104,104,''))}<circle cx="190" cy="184" r="34" fill="#F6E3A8" filter="url(#blur)" class="glow"/>${U('letter',166,158,52)}${U('pori',200,142,110,110)}${U('shade',290,10,110,110,'--sm:1')}${U('munge',300,214,70,70,MG.pink)}`,
+sleep:()=>`${room(1)}${shelf(1)}${bed(U('harin',48,150,90,90,'--eo:0;--ec:1')+U('toto',112,176,52))}<rect width="400" height="300" fill="#231C48" opacity=".55"/>${stars(46,11)}<text x="120" y="150" fill="#F6E3A8" font-size="20" font-family="Jua" class="bob">z z z</text>`,
+star:()=>`<rect width="400" height="300" fill="#121A3C"/>${stars(46,5)}<g class="bob">${U('pori',236,120,80)}${U('munge',206,160,120,120,MG.pink)}</g><g class="fall"><path d="M150 100 L80 30" stroke="#F6E3A8" stroke-width="3" stroke-linecap="round" opacity=".5"/>${U('star',128,78,48)}</g>`,
+pet:(p)=>{const c=mix('#A8B0C2','#ECF3FB',p),e=mix('#8A93A8','#B9D0EC',p);return `<rect width="400" height="300" fill="#2A2350"/><path d="M0 200 Q200 160 400 200 V300 H0 Z" fill="#7C5BA6"/>${stars(10,2)}${U('munge',90,40,220,220,`--mg:${c};--me:${e}`)}${U('pori',10,170,100)}`}
+};
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
+const svg=(inner,label,tall,ed)=>{const [t,b]=ed||['#121A3C','#121A3C'];return `<svg viewBox="${tall?'0 -30 400 360':'0 0 400 300'}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label||'이야기 장면'}">${tall?`<rect y="-30" width="400" height="31" fill="${t}"/><rect y="299" width="400" height="31" fill="${b}"/>`:''}${inner}</svg>`};
+const ED={office:['#2A3668','#1A2248'],room:['#1E2852','#172045'],monster:['#141B3D','#172045'],reveal:['#1E2852','#172045'],blanket:['#1E2852','#172045'],reply:['#1E2852','#172045'],sleep:['#141B3D','#172045'],pet:['#2A2350','#7C5BA6']};
+const stageSvg=(v,inner,label)=>svg(inner,label,1,ED[v]);
+
+/* ---------- 이야기 ---------- */
+const C={'내레이션':'#C9CDE6','달님 할머니':'#F6E3A8','포리':'#B9834F','하린':'#F4A6A6','뭉게':'#B9D0EC','어둠 괴물':'#7C5BA6','반짝이':'#FFD764'};
+const PITCH={'내레이션':1,'달님 할머니':.85,'포리':1.35,'하린':1.5,'뭉게':1.7,'어둠 괴물':.6,'반짝이':1.8};
+const L=(sc,v,who,text,o)=>({sc,v,who,text,o});
+const PRE=[
+L(1,'office','내레이션','아이들이 잠들기 전, 마음속에 꼭꼭 숨겨 둔 말은 편지가 되어 하늘로 날아가요. 그 편지들이 도착하는 곳, 여기는 달빛 우체국이에요.'),
+L(1,'office','달님 할머니','어머나, 이 편지는 덜덜 떨고 있구나. 포리야, 오늘 밤 배달은 이 편지란다.'),
+L(1,'office','포리','떠, 떨리는 편지요? 무서운 편지면 어떡해요?'),
+L(1,'office','달님 할머니','무서운 편지가 아니라, 무서워하는 아이의 편지란다. 그러니까 더 빨리 가 줘야지.'),
+L(1,'letter','하린','불 끄면 옷장에 괴물이 있어요. 너무 커요. 무서워서 잠을 못 자요.'),
+L(2,'fly','뭉게','멍! 멍멍!'),
+L(2,'fly','내레이션','포리와 뭉게는 별과 별 사이를 지나, 하린이의 꿈속으로 날아갔어요.'),
+L(2,'room','포리','안녕, 하린아. 나는 달빛 우체국 집배원 포리야. 네 편지 받고 왔어.'),
+L(2,'room','하린','쉿. 괴물이 들어.'),
+L(3,'monster','내레이션','옷장에서 커다란 어둠이 스르륵 일어났어요. 뭉게는 무서워서 몸이 쪼그만 잿빛 구름이 되었지요.'),
+L(3,'monster','포리','히익! 진짜 크다...',{noLoom:1}),
+L(3,'monster','포리','할머니가 그랬어. 무서워하는 아이의 편지라서, 더 빨리 가 줘야 한다고. 나까지 숨으면 안 돼.',{noLoom:1}),
+L(3,'monster','내레이션','포리는 덜덜 떨렸지만, 하린이 앞에 섰어요. 그리고 생각했어요. 어떻게 하면 좋을까?',{noLoom:1}),
+{sc:4,type:'choice'}
+];
+const BR={
+light:[{sc:4,type:'game',g:'light'},
+L(4,'monster','어둠 괴물','아이, 눈부셔!',{noLoom:1,big:150,calm:1}),
+L(4,'monster','포리','앗, 미안해! 빛을 조금 낮출게.',{noLoom:1,big:150,calm:1}),
+L(4,'reveal','내레이션','포리가 빛을 낮추자, 어둠 아래에서 새근새근 잠든 토끼 인형 토토가 보였어요.')],
+talk:[{sc:4,type:'game',g:'talk'},
+L(4,'monster','포리','저기... 안녕? 너는 누구야?',{noLoom:1,calm:1}),
+L(4,'monster','어둠 괴물','...나? 나는 그냥 밤이야. 불이 꺼지면 생기는 그림자.',{noLoom:1,calm:1}),
+L(4,'monster','하린','그럼 왜 그렇게 커?',{noLoom:1,calm:1}),
+L(4,'monster','어둠 괴물','크게 펼쳐야 다 덮을 수 있거든. 봐.',{noLoom:1,calm:1}),
+L(4,'reveal','내레이션','어둠이 조심스럽게 몸을 걷자, 선반 위에 토끼 인형 토토와 장난감들이 새근새근 잠들어 있었어요.')],
+hide:[{sc:4,type:'game',g:'pet'},
+L(4,'blanket','내레이션','이불 속에서 뭉게를 달래는 사이, 어둠이 살금살금 다가와 이불 위를 포근하게 덮어 주었어요.'),
+L(4,'reveal','어둠 괴물','나는 덮어 주는 일을 해. 봐, 토토도 덮어 줬어.')]
+};
+const POST=[
+L(4,'reveal','어둠 괴물','밤에는 모두 쉬어야 하잖아. 그래서 내가 이불처럼 덮어 주는 거야.'),
+L(4,'reveal','내레이션','뭉게의 몸이 다시 하늘색으로 돌아오고, 이번엔 분홍빛이 돌았어요.'),
+L(5,'reply','포리','하린아, 어둠은 네가 자는 동안 네 친구들을 지켜 줘. 그러니까 이제 안심하고 자도 돼.'),
+L(5,'reply','하린','그럼... 나도 덮어 줄 거야?'),
+L(5,'sleep','어둠 괴물','응. 잘 자, 하린아.'),
+L(5,'sleep','내레이션','그날 밤, 하린이는 처음으로 불을 끄고도 푹 잠들었어요.'),
+L(5,'star','반짝이','저기... 우리 집이 어디인지 알아요?'),
+L(5,'star','내레이션','하지만 그건, 다음 밤의 이야기예요. 잘 자요.')
+];
+const STK={light:{name:'반짝 손전등',label:'손전등 비추기'},talk:{name:'용기 말풍선',label:'말 걸어 보기'},hide:{name:'포근 이불',label:'이불 속에 숨기'}};
+const ICON={
+light:'<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><rect x="6" y="20" width="22" height="14" rx="3" fill="#F6E3A8"/><path d="M28 18 L44 9 L44 43 L28 34 Z" fill="#FFF8EA"/></svg>',
+talk:'<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path d="M8 10 H44 a4 4 0 0 1 4 4 V31 a4 4 0 0 1 -4 4 H22 L12 44 V35 H8 a4 4 0 0 1 -4 -4 V14 a4 4 0 0 1 4 -4 Z" fill="#FFF8EA"/><circle cx="16" cy="23" r="3" fill="#1E2852"/><circle cx="26" cy="23" r="3" fill="#1E2852"/><circle cx="36" cy="23" r="3" fill="#1E2852"/></svg>',
+hide:'<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path d="M4 30 Q26 14 48 30 V44 H4 Z" fill="#7C5BA6"/><circle cx="26" cy="26" r="7" fill="#EFD9B4"/><path d="M4 30 Q26 22 48 30" stroke="#F6E3A8" stroke-width="3" fill="none"/></svg>'
+};
+
+/* ---------- 목소리 ---------- */
+const synth=window.speechSynthesis;
+let voiceKo=null;
+const pickVoice=()=>{try{voiceKo=synth.getVoices().find(v=>/^ko/i.test(v.lang))||null}catch(e){}};
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
+const stopVoice=()=>{try{synth&&synth.cancel()}catch(e){}};
+const speak=(who,text,done)=>{
+  stopVoice();
+  if(!S.voice||!synth){done&&setTimeout(done,text.length*110+1600);return}
+  try{const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';if(voiceKo)u.voice=voiceKo;u.rate=.92;u.pitch=PITCH[who]||1;
+    let fired=false;const fin=()=>{if(!fired){fired=true;done&&done()}};
+    u.onend=fin;u.onerror=fin;synth.speak(u);if(done)setTimeout(fin,text.length*260+5000);
+  }catch(e){done&&setTimeout(done,text.length*110+1600)}
+};
+
+/* ---------- 화면 전환 ---------- */
+const show=id=>{for(const s of document.querySelectorAll('.scr'))s.hidden=s.id!==id;if(id==='album')drawAlbum();if(id==='parent')drawParent();if(id==='home')drawHome()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;if(g==='gate')openGate();else show(g)});
+const msg=html=>{$('#msgBody').innerHTML=html+'<button class="cta" id="msgOk" style="width:100%">좋아요</button>';$('#msg').hidden=false;$('#msgOk').onclick=()=>{$('#msg').hidden=true}};
+
+/* ---------- 홈 ---------- */
+const drawHome=()=>{
+  const b=isBed();$('#bedBtn').setAttribute('aria-pressed',b);$('#bedNote').hidden=!b;
+  $('#homeArt').innerHTML=svg(V.office(),'달빛 우체국에서 떨리는 편지를 받은 포리');
+};
+$('#bedBtn').onclick=()=>{S.bedOverride=!isBed();save();drawHome()};
+for(const r of document.querySelectorAll('.lock'))r.onclick=()=>msg('<h2 style="font-size:22px">곧 도착할 편지예요</h2><p>새 편지는 매주 와요. 부모님 화면에서 정기 배달을 알아볼 수 있어요.</p>');
+$('#startBtn').onclick=()=>startEp();
+
+/* ---------- 재생기 ---------- */
+let seq=[],idx=0,mode='play',branch=null,auto=false,timer=0;
+const startEp=()=>{seq=PRE.slice();idx=0;branch=null;auto=isBed();$('#night').classList.remove('on');show('player');
+  $('#dots').innerHTML=[1,2,3,4,5].map(()=>'<i></i>').join('');$('#voiceBtn').setAttribute('aria-pressed',S.voice);step()};
+const setDots=sc=>[...$('#dots').children].forEach((d,i)=>d.classList.toggle('on',i<sc));
+const step=()=>{
+  clearTimeout(timer);const s=seq[idx];
+  if(!s){finish();return}
+  setDots(s.sc);$('#stage').classList.remove('play');
+  if(s.type==='choice'){if(auto){pick('talk');return}return drawChoice()}
+  if(s.type==='game'){if(auto){idx++;return step()}return startGame(s.g)}
+  $('#stage').innerHTML=stageSvg(s.v,V[s.v](s.o||{}));
+  $('#panel').innerHTML=`<p class="who"><i style="background:${C[s.who]}"></i>${s.who}</p><p class="line">${s.text}</p>`+
+    (auto?'<p class="hint pane-btn">잠자리 모드: 이야기가 저절로 넘어가요</p>':`<button class="cta pane-btn" id="next">${idx===seq.length-1?'끝':'다음'}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2852" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`);
+  if(!auto){$('#next').onclick=()=>{idx++;step()};$('#stage').onclick=()=>{idx++;step()}}else $('#stage').onclick=null;
+  speak(s.who,s.text,auto?()=>{timer=setTimeout(()=>{if(seq[idx]===s){idx++;step()}},900)}:null);
+};
+const drawChoice=()=>{
+  $('#stage').onclick=null;$('#stage').innerHTML=stageSvg('monster',V.monster({noLoom:1}));
+  $('#panel').innerHTML=`<h2 style="font-size:25px">포리는 어떻게 할까?</h2><div class="choices">${['light','talk','hide'].map(k=>`<button class="choice" data-k="${k}">${ICON[k]}<span>${STK[k].label}</span></button>`).join('')}</div><p class="hint">그림을 눌러서 골라요. 틀린 답은 없어요.</p>`;
+  speak('내레이션','포리는 어떻게 할까? 그림을 눌러서 골라요.');
+  for(const b of document.querySelectorAll('.choice'))b.onclick=()=>pick(b.dataset.k);
+};
+const pick=k=>{branch=k;seq.splice(idx+1,0,...BR[k],...POST);idx++;step()};
+
+/* ---------- 터치 놀이 ---------- */
+const startGame=g=>{
+  const st=$('#stage');st.onclick=null;stopVoice();
+  const done=()=>{st.onpointermove=st.onpointerdown=null;st.classList.remove('play');idx++;setTimeout(step,500)};
+  if(g==='talk'){
+    st.innerHTML=stageSvg('monster',V.monster({noLoom:1}));
+    $('#panel').innerHTML='<h2 style="font-size:22px">포리의 인사를 골라 줘요</h2><div class="bubbles"><button class="bubble">안녕?</button><button class="bubble">넌 누구야?</button></div>';
+    speak('내레이션','말풍선을 눌러서 포리의 인사를 골라 줘요.');
+    for(const b of document.querySelectorAll('.bubble'))b.onclick=()=>{seq[idx+1]={...seq[idx+1],text:b.textContent==='안녕?'?'저기... 안녕? 나는 포리야.':'저기... 너는 누구야?'};done()};
+    return;
+  }
+  st.classList.add('play');
+  let prog=0,last=null;const need=g==='light'?1600:1300;
+  $('#panel').innerHTML=`<h2 style="font-size:22px">${g==='light'?'화면을 문질러 손전등을 비춰 봐요':'뭉게를 쓰다듬어 하늘색으로 돌려 줘요'}</h2><div class="bar" role="progressbar" aria-label="진행" aria-valuemin="0" aria-valuemax="100"><b id="pb"></b></div><button class="ghost pane-btn" id="skip" style="color:var(--sub);border-color:#3B4C88">건너뛰기</button>`;
+  speak('내레이션',g==='light'?'화면을 손가락으로 문질러서 손전등 빛을 비춰 봐요.':'뭉게가 무서워서 잿빛이 됐어요. 쓰다듬어서 하늘색으로 돌려 줘요.');
+  $('#skip').onclick=()=>{prog=need;upd(200,150)};
+  const draw=(x,y)=>{const p=Math.min(prog/need,1);
+    if(g==='light'){const big=Math.round(300-p*150);st.innerHTML=stageSvg('monster',`${V.monster({noLoom:1,big,calm:p>.5})}<mask id="lm"><rect y="-30" width="400" height="360" fill="#fff"/><circle cx="${x}" cy="${y}" r="70" fill="url(#beamG)"/></mask><rect y="-30" width="400" height="360" fill="#05081C" opacity=".78" mask="url(#lm)"/><circle cx="${x}" cy="${y}" r="60" fill="#F6E3A8" opacity=".18"/>`,'손전등으로 비추는 어둠')}
+    else st.innerHTML=stageSvg('pet',V.pet(p)+(p>0?`<text x="${x}" y="${y-20}" fill="#F4B6C2" font-size="22" font-family="Jua">♥</text>`:''),'잿빛 뭉게를 쓰다듬기');
+    $('#pb').style.width=Math.round(p*100)+'%';$('#pb').parentNode.setAttribute('aria-valuenow',Math.round(p*100))};
+  const upd=(x,y)=>{draw(x,y);if(prog>=need)done()};
+  const pos=e=>{const r=st.getBoundingClientRect();const k=Math.min(400/r.width,360/r.height);return[200+(e.clientX-r.left-r.width/2)*k,150+(e.clientY-r.top-r.height/2)*k]};
+  st.onpointerdown=e=>{last=pos(e)};
+  st.onpointermove=e=>{const [x,y]=pos(e);if(e.pointerType==='mouse'||e.buttons||e.pressure>0){
+      const ok=g==='light'||(x>100&&x<300&&y>60&&y<260);
+      if(last&&ok)prog+=Math.hypot(x-last[0],y-last[1]);last=[x,y];upd(x,y)}};
+  draw(200,150);
+};
+
+/* ---------- 끝 ---------- */
+const finish=()=>{
+  stopVoice();$('#panel').innerHTML='';$('#stage').onclick=null;S.history.unshift({t:Date.now(),b:branch});S.history=S.history.slice(0,10);
+  const isNew=!S.stickers[branch];S.stickers[branch]=1;save();
+  if(auto){$('#night').classList.add('on');$('#night').onclick=()=>{$('#night').classList.remove('on');show('home')};return}
+  const all=Object.keys(STK).every(k=>S.stickers[k]);
+  $('#msgBody').innerHTML=`<p style="color:var(--moon)">편지 배달 완료!</p>${ICON[branch].replace('width="52" height="52"','width="96" height="96"')}<h2 style="font-size:24px">${STK[branch].name} 스티커${isNew?'를 받았어요':'는 이미 있어요'}</h2><p class="muted">${all?'스티커를 다 모았어요! 앨범에서 그림을 확인해 봐요.':'다른 길을 고르면 다른 스티커를 받아요.'}</p><button class="cta" id="toAlbum" style="width:100%">스티커 앨범 보기</button><button class="ghost" id="toHome" style="color:var(--sub);border-color:#3B4C88;width:100%">처음으로</button>`;
+  $('#msg').hidden=false;
+  $('#toAlbum').onclick=()=>{$('#msg').hidden=true;show('album')};$('#toHome').onclick=()=>{$('#msg').hidden=true;show('home')};
+};
+$('#closeBtn').onclick=()=>{stopVoice();clearTimeout(timer);show('home')};
+$('#voiceBtn').onclick=()=>{S.voice=!S.voice;save();$('#voiceBtn').setAttribute('aria-pressed',S.voice);if(!S.voice)stopVoice()};
+
+/* ---------- 앨범 ---------- */
+const drawAlbum=()=>{
+  const n=Object.keys(STK).filter(k=>S.stickers[k]).length;
+  $('#slots').innerHTML=Object.keys(STK).map(k=>`<div class="slot ${S.stickers[k]?'':'no'}">${S.stickers[k]?ICON[k]:'<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="20" fill="none" stroke="#C9CDE6" stroke-width="3" stroke-dasharray="6 5"/></svg>'}<span>${S.stickers[k]?STK[k].name:'아직 없어요'}</span></div>`).join('');
+  $('#bigArt').innerHTML=svg(V.reveal()+(n<3?`<rect width="400" height="300" fill="#121A3C" opacity="${.85-n*.25}"/>`:''),'1화 어둠 친구 그림');
+  $('#bigNote').textContent=n<3?`어둠 친구 그림 ${n}/3 · 스티커를 모으면 그림이 밝아져요`:'1화 그림 "어둠 친구" 완성!';
+};
+
+/* ---------- 부모님 ---------- */
+let ans=0;
+const openGate=()=>{const a=3+Math.floor(Math.random()*7),b=4+Math.floor(Math.random()*6);ans=a+b;
+  const opts=[ans,ans+1,ans-2,ans+3].sort(()=>Math.random()-.5);
+  $('#gateQ').textContent=`${a} 더하기 ${b}는?`;
+  $('#gateKeys').innerHTML=opts.map(o=>`<button>${o}</button>`).join('');
+  for(const k of $('#gateKeys').children)k.onclick=()=>{if(+k.textContent===ans){$('#gate').hidden=true;show('parent')}else{$('#gateQ').textContent='다시 한 번 풀어 주세요';setTimeout(openGate,900)}};
+  $('#gate').hidden=false};
+$('#gateNo').onclick=()=>{$('#gate').hidden=true};
+const BN={light:'손전등 비추기',talk:'말 걸어 보기',hide:'이불 속에 숨기'};
+const drawParent=()=>{
+  $('#hist').innerHTML=S.history.length?S.history.slice(0,4).map(h=>{const d=new Date(h.t);return `<p style="font-size:15px">${d.getMonth()+1}월 ${d.getDate()}일 · 1화 어둠 괴물의 비밀 · <b>${BN[h.b]||''}</b>를 골랐어요</p>`}).join(''):'<p class="muted">아직 들은 이야기가 없어요.</p>';
+  $('#bedStart').innerHTML=[19,20,21,22].map(h=>`<option value="${h}" ${h==S.bedStart?'selected':''}>오후 ${h-12}:00</option>`).join('');
+  $('#limit').value=S.limit;
+};
+$('#bedStart').onchange=e=>{S.bedStart=+e.target.value;S.bedOverride=null;save()};
+$('#limit').onchange=e=>{S.limit=+e.target.value;save()};
+$('#subBtn').onclick=()=>{$('#subNote').hidden=false};
+$('#resetBtn').onclick=()=>{S.stickers={};S.history=[];save();drawParent();$('#resetBtn').textContent='지웠어요'};
+
+drawHome();
+}
+</script>
+</body>
+</html>
